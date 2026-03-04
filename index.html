@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>NRCC 4-Man Money Game (V2.0)</title>
+
+<style>
+  :root{
+    --green:#0a3d2e;
+    --bg:#f4f6f8;
+    --card:#ffffff;
+    --text:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --skin:#d4edda;
+    --btn:#0a3d2e;
+    --btn2:#1f2937;
+    --warn:#fff7ed;
+    --warnLine:#fed7aa;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    font-family:-apple-system, BlinkMacSystemFont, sans-serif;
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+  }
+  header{
+    background:var(--green);
+    color:#fff;
+    padding:14px;
+    text-align:center;
+    font-weight:900;
+    font-size:17px;
+    letter-spacing:.2px;
+  }
+
+  .container{ padding:12px; padding-bottom:168px; } /* room for fixed bars */
+
+  .card{
+    background:var(--card);
+    padding:12px;
+    margin-bottom:12px;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+    border:1px solid rgba(226,232,240,0.8);
+  }
+
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .topbar .title{
+    font-weight:900;
+    font-size:16px;
+  }
+  .pill{
+    background:#eef2ff;
+    color:#3730a3;
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:800;
+  }
+  .pill.green{
+    background:#ecfdf5;
+    color:#065f46;
+  }
+
+  input{
+    padding:10px;
+    font-size:16px;
+    width:100%;
+    margin:8px 0;
+    border:1px solid var(--line);
+    border-radius:10px;
+    outline:none;
+    background:#fff;
+  }
+
+  .grid2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+  .player-name{
+    font-weight:900;
+    font-size:16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .sub{
+    color:var(--muted);
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-top:8px;
+  }
+
+  .score{
+    font-size:22px;
+    font-weight:900;
+    min-width:44px;
+    text-align:center;
+  }
+
+  button{
+    border:none;
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:18px;
+    font-weight:900;
+    color:#fff;
+    background:var(--btn);
+    cursor:pointer;
+    touch-action:manipulation;
+  }
+  button.secondary{ background:var(--btn2); }
+  button.ghost{
+    background:#fff;
+    color:var(--btn2);
+    border:1px solid var(--line);
+  }
+  button.small{
+    padding:10px 12px;
+    font-size:16px;
+    border-radius:12px;
+    min-width:44px;
+  }
+  button.tinyBtn{
+    padding:8px 10px;
+    font-size:14px;
+    border-radius:12px;
+  }
+  button:active{ transform:scale(0.99); }
+
+  .tiny{
+    font-size:12px;
+    color:var(--muted);
+    font-weight:800;
+    margin-top:6px;
+    line-height:1.25;
+  }
+
+  .divider{
+    height:1px;
+    background:var(--line);
+    margin:10px 0;
+  }
+
+  /* Fixed bottom bars */
+  .navBar{
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:78px; /* sits above footer */
+    background:rgba(244,246,248,0.92);
+    backdrop-filter: blur(8px);
+    padding:10px 12px;
+    border-top:1px solid var(--line);
+  }
+  .navInner{
+    display:flex;
+    gap:10px;
+  }
+  .navInner button{ flex:1; }
+
+  .footer{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    background:#fff;
+    padding:10px 12px;
+    border-top:1px solid var(--line);
+  }
+  .footer .line1{
+    font-size:12px;
+    color:var(--muted);
+    font-weight:900;
+    margin-bottom:6px;
+  }
+  .footer .totals{
+    display:flex;
+    gap:10px;
+    overflow:auto;
+    white-space:nowrap;
+    font-size:13px;
+    font-weight:900;
+  }
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 10px;
+    border-radius:999px;
+    background:#f1f5f9;
+    border:1px solid var(--line);
+  }
+
+  .summaryTable{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0;
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:12px;
+  }
+  .summaryTable th, .summaryTable td{
+    padding:10px 8px;
+    border-bottom:1px solid var(--line);
+    font-size:13px;
+    text-align:left;
+    vertical-align:top;
+  }
+  .summaryTable th{
+    background:#f8fafc;
+    font-weight:900;
+  }
+  .summaryTable tr:last-child td{ border-bottom:none; }
+  .muted{ color:var(--muted); font-weight:900; }
+
+  .list{
+    margin:0;
+    padding-left:18px;
+  }
+  .list li{
+    margin:8px 0;
+    line-height:1.25;
+  }
+  .tag{
+    display:inline-block;
+    font-size:11px;
+    font-weight:900;
+    padding:4px 8px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:#f1f5f9;
+    margin-left:8px;
+    white-space:nowrap;
+  }
+  .tag.win{ background:var(--skin); border-color:#a7d7b2; }
+  .tag.push{ background:#eef2ff; border-color:#c7d2fe; }
+
+  .teamBox{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:10px;
+    background:#fff;
+  }
+  .teamTitle{
+    font-weight:900;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .teamPickRow{
+    display:flex;
+    gap:10px;
+    margin-top:10px;
+    flex-wrap:wrap;
+  }
+  .pickBtn{
+    flex:1 1 auto;
+    min-width:120px;
+    padding:10px 10px;
+    font-size:14px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--btn2);
+    font-weight:900;
+  }
+  .pickBtn.selected{
+    background:#ecfdf5;
+    border-color:#a7d7b2;
+    color:#065f46;
+  }
+  .warn{
+    background:var(--warn);
+    border:1px solid var(--warnLine);
+  }
+</style>
+</head>
+
+<body>
+<header>NRCC 4-Man Money Game</header>
+
+<div class="container" id="app"></div>
+
+<div class="navBar" id="navBar" style="display:none;">
+  <div class="navInner">
+    <button class="ghost" onclick="prevHole()">Previous</button>
+    <button class="ghost" onclick="renderSummary()">Scorecard</button>
+    <button class="secondary" onclick="nextHole()">Next</button>
+  </div>
+</div>
+
+<div class="footer" id="footer" style="display:none;"></div>
+
+<script>
+/*** North Course pars + Men's handicap (stroke index) ***/
+const holePar = [5,4,3,4,5,3,4,3,5,4,3,4,4,4,5,4,3,5];
+const strokeIndex = [10,4,12,2,14,18,16,6,8,13,15,3,1,17,7,5,9,11];
+
+const LS_KEY = "nrccGame_v2";
+
+let state = {
+  hole: 0,
+  matchValue: 0,             // $ value per 6-hole match segment
+  players: [],               // {name,hcp}
+  teams: {                   // for 6-hole segments
+    seg1: [],                // indices length 2 (Team A). Team B = remaining 2
+    seg2: [],
+    seg3: []
+  },
+  scores: Array(18).fill(null).map(()=>[null,null,null,null]), // gross
+  manualJunk: Array(18).fill(null).map(()=>[0,0,0,0])          // manual dots
+};
+
+/*** helpers ***/
+function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+function segmentForHole(h){ return (h<=5) ? 1 : (h<=11 ? 2 : 3); }
+function segmentLabel(seg){ return seg===1 ? "1–6" : (seg===2 ? "7–12" : "13–18"); }
+function segmentRange(seg){
+  if(seg===1) return {start:0,end:5};
+  if(seg===2) return {start:6,end:11};
+  return {start:12,end:17};
+}
+function lowestHandicap(){ return Math.min(...state.players.map(p=>Number(p.hcp))); }
+
+function strokesOnHole(playerIndex, holeIndex){
+  // spun off low handicap strokes (used for hole net + skins + matches)
+  const low = lowestHandicap();
+  const diff = Number(state.players[playerIndex].hcp) - low;
+  if(diff <= 0) return 0;
+  const si = strokeIndex[holeIndex];
+  return (diff >= si) ? 1 : 0;
+}
+
+function grossAt(h, i){
+  let g = state.scores[h][i];
+  if(g === null || g === undefined || g === 0) return holePar[h];
+  return g;
+}
+
+function netAt(h, i){
+  const g = grossAt(h,i);
+  return g - strokesOnHole(i,h);
+}
+
+function autoJunkDotsForGross(h, gross){
+  const par = holePar[h];
+  if(gross <= par - 2) return 2; // eagle+
+  if(gross === par - 1) return 1; // birdie
+  return 0;
+}
+
+function teamBFromTeamA(teamA){
+  // indices 0..3, return the other 2
+  const all = [0,1,2,3];
+  return all.filter(i => !teamA.includes(i));
+}
+
+function ensureTeamsValid(){
+  const ok = (arr)=>Array.isArray(arr) && arr.length===2 && new Set(arr).size===2 && arr.every(x=>[0,1,2,3].includes(x));
+  return ok(state.teams.seg1) && ok(state.teams.seg2) && ok(state.teams.seg3);
+}
+
+/*** recompute everything from scratch (so editing prior holes stays correct) ***/
+function recompute(){
+  const skinsByPlayer = [0,0,0,0];
+  const skinWinnerByHole = Array(18).fill(-1);
+  const skinMinNetByHole = Array(18).fill(null);
+  const skinTiedPlayersByHole = Array(18).fill(null).map(()=>[]);
+  const junkDotsByPlayer = [0,0,0,0];
+
+  // 6-hole match results (match-play holes won)
+  const match = {
+    seg1:{ A_wins:0, B_wins:0, pushes:0, holes:[] },
+    seg2:{ A_wins:0, B_wins:0, pushes:0, holes:[] },
+    seg3:{ A_wins:0, B_wins:0, pushes:0, holes:[] }
+  };
+
+  for(let h=0; h<18; h++){
+    // junk totals
+    for(let i=0;i<4;i++){
+      const g = grossAt(h,i);
+      const auto = autoJunkDotsForGross(h, g);
+      const manual = Number(state.manualJunk[h][i] || 0);
+      junkDotsByPlayer[i] += (auto + manual);
+    }
+
+    // skins (unique low net)
+    const nets = [];
+    for(let i=0;i<4;i++) nets.push(netAt(h,i));
+    const minNet = Math.min(...nets);
+    skinMinNetByHole[h] = minNet;
+    const tied = nets.map((v,idx)=>v===minNet?idx:-1).filter(v=>v!==-1);
+    skinTiedPlayersByHole[h] = tied;
+
+    if(tied.length === 1){
+      const w = tied[0];
+      skinsByPlayer[w] += 1;
+      skinWinnerByHole[h] = w;
+    }
+
+    // 6-hole match (two low balls; if tie, second ball decides; if still tie -> push)
+    if(state.players.length === 4 && ensureTeamsValid()){
+      const seg = segmentForHole(h);
+      const key = seg===1 ? "seg1" : (seg===2 ? "seg2" : "seg3");
+      const teamA = state.teams[key];          // [i,j]
+      const teamB = teamBFromTeamA(teamA);     // remaining two
+
+      const aNets = teamA.map(i=>netAt(h,i)).slice().sort((a,b)=>a-b);
+      const bNets = teamB.map(i=>netAt(h,i)).slice().sort((a,b)=>a-b);
+
+      const aLow = aNets[0], aSecond = aNets[1];
+      const bLow = bNets[0], bSecond = bNets[1];
+
+      let result = "PUSH";
+      if(aLow < bLow) result = "A";
+      else if(bLow < aLow) result = "B";
+      else {
+        // low balls tied; compare second balls
+        if(aSecond < bSecond) result = "A";
+        else if(bSecond < aSecond) result = "B";
+        else result = "PUSH";
+      }
+
+      if(result === "A") match[key].A_wins += 1;
+      else if(result === "B") match[key].B_wins += 1;
+      else match[key].pushes += 1;
+
+      match[key].holes.push({hole:h+1, aLow, aSecond, bLow, bSecond, result});
+    }
+  }
+
+  // determine segment winners and $ totals
+  const matchWinners = { seg1:"PUSH", seg2:"PUSH", seg3:"PUSH" }; // "A" | "B" | "PUSH"
+  ["seg1","seg2","seg3"].forEach(k=>{
+    if(match[k].A_wins > match[k].B_wins) matchWinners[k] = "A";
+    else if(match[k].B_wins > match[k].A_wins) matchWinners[k] = "B";
+    else matchWinners[k] = "PUSH";
+  });
+
+  return {
+    skinsByPlayer, skinWinnerByHole, skinMinNetByHole, skinTiedPlayersByHole,
+    junkDotsByPlayer, match, matchWinners
+  };
+}
+
+function saveState(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+function loadState(){
+  const saved = localStorage.getItem(LS_KEY);
+  if(saved){
+    try{
+      state = JSON.parse(saved);
+      if(!state.scores || state.scores.length !== 18){
+        state.scores = Array(18).fill(null).map(()=>[null,null,null,null]);
+      }
+      if(!state.manualJunk || state.manualJunk.length !== 18){
+        state.manualJunk = Array(18).fill(null).map(()=>[0,0,0,0]);
+      }
+      if(!state.teams) state.teams = {seg1:[],seg2:[],seg3:[]};
+      return true;
+    }catch(e){ return false; }
+  }
+  return false;
+}
+
+/*** setup + team picking ***/
+function startSetup(){
+  document.getElementById("navBar").style.display = "none";
+  document.getElementById("footer").style.display = "none";
+
+  const html = `
+    <div class="card">
+      <div class="topbar">
+        <div class="title">Start Round</div>
+        <div class="pill">4 Players • North Course</div>
+      </div>
+      <div class="divider"></div>
+
+      <div class="grid2">
+        <div>
+          <input id="p1" placeholder="Player 1 Name">
+          <input id="h1" type="number" inputmode="numeric" placeholder="Player 1 Handicap">
+        </div>
+        <div>
+          <input id="p2" placeholder="Player 2 Name">
+          <input id="h2" type="number" inputmode="numeric" placeholder="Player 2 Handicap">
+        </div>
+        <div>
+          <input id="p3" placeholder="Player 3 Name">
+          <input id="h3" type="number" inputmode="numeric" placeholder="Player 3 Handicap">
+        </div>
+        <div>
+          <input id="p4" placeholder="Player 4 Name">
+          <input id="h4" type="number" inputmode="numeric" placeholder="Player 4 Handicap">
+        </div>
+      </div>
+
+      <input id="matchVal" type="number" inputmode="decimal" placeholder="6-Hole Match Value ($ per segment)">
+
+      <button onclick="beginRound()">Next: Pick Teams</button>
+      <div class="tiny">
+        Scores start at <b>par</b>. Birdie (gross)=1 dot • Eagle (gross)=2 dots • Junk=$1/dot.
+      </div>
+    </div>
+  `;
+  document.getElementById("app").innerHTML = html;
+}
+
+function beginRound(){
+  const names = [
+    (document.getElementById("p1").value || "").trim(),
+    (document.getElementById("p2").value || "").trim(),
+    (document.getElementById("p3").value || "").trim(),
+    (document.getElementById("p4").value || "").trim()
+  ];
+  const hcps = [
+    Number(document.getElementById("h1").value),
+    Number(document.getElementById("h2").value),
+    Number(document.getElementById("h3").value),
+    Number(document.getElementById("h4").value)
+  ];
+  if(names.some(n=>!n)){
+    alert("Please enter all 4 player names.");
+    return;
+  }
+  if(hcps.some(v=>Number.isNaN(v))){
+    alert("Please enter all 4 handicaps.");
+    return;
+  }
+
+  state.players = names.map((n,i)=>({name:n, hcp:hcps[i]}));
+  state.matchValue = Number(document.getElementById("matchVal").value || 0);
+
+  // init scores to par
+  state.hole = 0;
+  state.scores = Array(18).fill(null).map((_,h)=>[holePar[h], holePar[h], holePar[h], holePar[h]]);
+  state.manualJunk = Array(18).fill(null).map(()=>[0,0,0,0]);
+
+  // default teams (first two vs second two) for all segments (user can change)
+  state.teams = { seg1:[0,1], seg2:[0,1], seg3:[0,1] };
+
+  saveState();
+  renderTeamPick();
+}
+
+function renderTeamPick(){
+  document.getElementById("navBar").style.display = "none";
+  document.getElementById("footer").style.display = "none";
+
+  const html = `
+    <div class="card">
+      <div class="topbar">
+        <div class="title">Pick 6-Hole Teams</div>
+        <div class="pill green">$${state.matchValue || 0} / segment</div>
+      </div>
+      <div class="tiny">
+        For each segment, tap <b>two</b> players for <b>Team A</b>. The other two become <b>Team B</b>.
+        <br>Scoring per hole: compare <b>low net ball</b>; if tied compare <b>second net ball</b>; if still tied = <b>push</b>.
+      </div>
+    </div>
+
+    ${teamPickBlock("seg1", "Match 1 (Holes 1–6)")}
+    ${teamPickBlock("seg2", "Match 2 (Holes 7–12)")}
+    ${teamPickBlock("seg3", "Match 3 (Holes 13–18)")}
+
+    <div class="card">
+      <button onclick="finalizeTeamsAndStart()">Start Round</button>
+      <button class="ghost" style="margin-top:10px; width:100%;" onclick="startSetup()">Back</button>
+      <div class="tiny">You can still change teams later by using Reset, but this is designed to be set before the round.</div>
+    </div>
+  `;
+  document.getElementById("app").innerHTML = html;
+}
+
+function teamPickBlock(segKey, title){
+  const sel = state.teams[segKey] || [];
+  const picked = new Set(sel);
+  const warnClass = (sel.length !== 2 || picked.size !== 2) ? "warn" : "";
+  const teamB = (sel.length===2 && picked.size===2) ? teamBFromTeamA(sel) : [];
+
+  const btns = state.players.map((p,idx)=>{
+    const selected = picked.has(idx) ? "selected" : "";
+    return `<button class="pickBtn ${selected}" onclick="toggleTeamPick('${segKey}', ${idx})">${p.name}</button>`;
+  }).join("");
+
+  const teamAText = (sel.length===2 && picked.size===2) ? `${state.players[sel[0]].name} & ${state.players[sel[1]].name}` : "Pick 2 players";
+  const teamBText = (teamB.length===2) ? `${state.players[teamB[0]].name} & ${state.players[teamB[1]].name}` : "—";
+
+  return `
+    <div class="card ${warnClass}">
+      <div class="teamTitle">
+        <div>${title}</div>
+        <div class="pill">Team A pick</div>
+      </div>
+      <div class="teamPickRow">
+        ${btns}
+      </div>
+      <div class="divider"></div>
+      <div class="tiny"><b>Team A:</b> ${teamAText}</div>
+      <div class="tiny"><b>Team B:</b> ${teamBText}</div>
+      ${(warnClass ? `<div class="tiny"><b>Please select exactly 2 players for Team A.</b></div>` : ``)}
+    </div>
+  `;
+}
+
+function toggleTeamPick(segKey, idx){
+  const sel = state.teams[segKey] || [];
+  const set = new Set(sel);
+  if(set.has(idx)) set.delete(idx);
+  else{
+    if(set.size >= 2){
+      // replace oldest selection for quick use
+      const arr = Array.from(set);
+      set.delete(arr[0]);
+    }
+    set.add(idx);
+  }
+  state.teams[segKey] = Array.from(set);
+  saveState();
+  renderTeamPick();
+}
+
+function finalizeTeamsAndStart(){
+  if(!ensureTeamsValid()){
+    alert("Please select exactly 2 players for Team A in each 6-hole match.");
+    return;
+  }
+  saveState();
+  renderHole();
+}
+
+/*** round screen ***/
+function renderHole(){
+  const h = state.hole;
+  const { skinsByPlayer, skinWinnerByHole, junkDotsByPlayer, match, matchWinners } = recompute();
+
+  const seg = segmentForHole(h);
+  const segKey = seg===1 ? "seg1" : (seg===2 ? "seg2" : "seg3");
+  const teamA = state.teams[segKey];
+  const teamB = teamBFromTeamA(teamA);
+  const teamAName = `${state.players[teamA[0]].name} & ${state.players[teamA[1]].name}`;
+  const teamBName = `${state.players[teamB[0]].name} & ${state.players[teamB[1]].name}`;
+
+  const holeTitle = `Hole ${h+1} • Par ${holePar[h]} • HCP ${strokeIndex[h]} • Segment ${segmentLabel(seg)}`;
+
+  let html = `
+    <div class="card">
+      <div class="topbar">
+        <div class="title">${holeTitle}</div>
+        <div class="pill">Low HCP plays to 0</div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button class="ghost tinyBtn" onclick="renderSummary()">Finish / View Scorecard</button>
+        <button class="ghost tinyBtn" onclick="renderTeamPick()">Teams</button>
+      </div>
+      <div class="tiny">
+        Birdie (gross)=1 dot • Eagle (gross)=2 dots • Junk=$1/dot.
+        <br><b>6-hole match:</b> ${teamAName} vs ${teamBName} • $${state.matchValue||0} • Score: <b>${match[segKey].A_wins}-${match[segKey].B_wins}</b> (${match[segKey].pushes} push)
+      </div>
+    </div>
+  `;
+
+  for(let i=0;i<4;i++){
+    const p = state.players[i];
+    const gross = grossAt(h,i);
+    const stroke = strokesOnHole(i,h);
+    const net = gross - stroke;
+
+    const autoDots = autoJunkDotsForGross(h, gross);
+    const manualDots = Number(state.manualJunk[h][i] || 0);
+    const holeDots = autoDots + manualDots;
+
+    html += `
+      <div class="card">
+        <div class="player-name">
+          <span>${p.name}</span>
+          <span class="sub">HCP ${p.hcp} • Stroke ${stroke ? "•" : "-"}</span>
+        </div>
+
+        <div class="row">
+          <button class="small secondary" onclick="changeScore(${i},-1)">−</button>
+          <div class="score">${gross}</div>
+          <button class="small" onclick="changeScore(${i},1)">+</button>
+        </div>
+
+        <div class="row">
+          <div class="muted">Net</div>
+          <div style="font-weight:900; font-size:16px;">${net}</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <div class="muted">Junk this hole</div>
+          <div style="font-weight:900;">${holeDots} dot${holeDots===1?"":"s"}</div>
+        </div>
+
+        <div class="row">
+          <div class="tiny">Auto: ${autoDots} • Manual: ${manualDots}</div>
+          <div class="row" style="margin-top:0;">
+            <button class="small ghost" onclick="changeJunk(${i},-1)">−</button>
+            <button class="small ghost" onclick="changeJunk(${i},1)">+</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById("app").innerHTML = html;
+  document.getElementById("navBar").style.display = "block";
+  document.getElementById("footer").style.display = "block";
+  updateFooter(skinsByPlayer, junkDotsByPlayer, skinWinnerByHole, match, matchWinners);
+}
+
+function updateFooter(skinsByPlayer, junkDotsByPlayer, skinWinnerByHole, match, matchWinners){
+  const h = state.hole;
+  const seg = segmentForHole(h);
+  const segKey = seg===1 ? "seg1" : (seg===2 ? "seg2" : "seg3");
+
+  const chips = state.players.map((p,i)=>{
+    const skins = skinsByPlayer[i];
+    const dots = junkDotsByPlayer[i];
+    const money = dots * 1;
+    return `<span class="chip">${p.name}: Skins ${skins} • Junk $${money}</span>`;
+  }).join("");
+
+  const w = skinWinnerByHole[h];
+  const skinText = (w === -1) ? "No net skin on this hole (tie)" : `Net skin on this hole: ${state.players[w].name}`;
+
+  // match live snippet
+  let matchText = "";
+  if(state.players.length === 4 && ensureTeamsValid()){
+    const teamA = state.teams[segKey];
+    const teamB = teamBFromTeamA(teamA);
+    const teamAName = `${state.players[teamA[0]].name}/${state.players[teamA[1]].name}`;
+    const teamBName = `${state.players[teamB[0]].name}/${state.players[teamB[1]].name}`;
+    matchText = ` • Match ${segmentLabel(seg)}: ${teamAName} ${match[segKey].A_wins}-${match[segKey].B_wins} ${teamBName}`;
+  }
+
+  document.getElementById("footer").innerHTML = `
+    <div class="line1">${skinText}${matchText}</div>
+    <div class="totals">${chips}</div>
+  `;
+}
+
+/*** actions ***/
+function changeScore(playerIndex, delta){
+  const h = state.hole;
+  let g = grossAt(h, playerIndex);
+  g = clamp(g + delta, 1, 20);
+  state.scores[h][playerIndex] = g;
+  saveState();
+  renderHole();
+}
+function changeJunk(playerIndex, delta){
+  const h = state.hole;
+  const current = Number(state.manualJunk[h][playerIndex] || 0);
+  const next = Math.max(0, current + delta);
+  state.manualJunk[h][playerIndex] = next;
+  saveState();
+  renderHole();
+}
+function nextHole(){
+  if(state.hole < 17){
+    state.hole++;
+    saveState();
+    renderHole();
+  }else{
+    renderSummary();
+  }
+}
+function prevHole(){
+  if(state.hole > 0){
+    state.hole--;
+    saveState();
+    renderHole();
+  }
+}
+function backToRound(){
+  saveState();
+  renderHole();
+}
+function resetRound(){
+  if(confirm("Reset the round and clear saved data?")){
+    localStorage.removeItem(LS_KEY);
+    state = {
+      hole: 0,
+      matchValue: 0,
+      players: [],
+      teams: {seg1:[],seg2:[],seg3:[]},
+      scores: Array(18).fill(null).map(()=>[null,null,null,null]),
+      manualJunk: Array(18).fill(null).map(()=>[0,0,0,0])
+    };
+    startSetup();
+  }
+}
+
+/*** summary (with 6-hole matches + skins list) ***/
+function renderSummary(){
+  const {
+    skinsByPlayer,
+    skinMinNetByHole,
+    skinTiedPlayersByHole,
+    junkDotsByPlayer,
+    match,
+    matchWinners
+  } = recompute();
+
+  // OUT/IN gross; Total Net uses actual handicap (Total Gross - Handicap)
+  function totalsForPlayer(i){
+    let outG=0,inG=0;
+    for(let h=0;h<18;h++){
+      const g = grossAt(h,i);
+      if(h<9) outG += g; else inG += g;
+    }
+    const totG = outG + inG;
+    const netTotal = totG - Number(state.players[i].hcp || 0);
+    return { outG, inG, totG, netTotal };
+  }
+
+  // 6-hole match summary text
+  function matchSummaryBlock(segKey, title){
+    if(!ensureTeamsValid()) return "";
+    const teamA = state.teams[segKey];
+    const teamB = teamBFromTeamA(teamA);
+    const A = `${state.players[teamA[0]].name} & ${state.players[teamA[1]].name}`;
+    const B = `${state.players[teamB[0]].name} & ${state.players[teamB[1]].name}`;
+    const s = match[segKey];
+    const winner = matchWinners[segKey];
+    const tag = winner==="A" ? `<span class="tag win">WIN A</span>` : (winner==="B" ? `<span class="tag win">WIN B</span>` : `<span class="tag push">PUSH</span>`);
+    const winnerText = winner==="A" ? `Winner: Team A` : (winner==="B" ? `Winner: Team B` : `Match pushed`);
+    const money = (winner==="PUSH" || (state.matchValue||0)===0) ? "$0" : `$${state.matchValue||0}`;
+
+    return `
+      <div class="card">
+        <div class="topbar">
+          <div class="title">${title}</div>
+          <div class="pill green">${money}</div>
+        </div>
+        <div class="tiny"><b>Team A:</b> ${A}<br><b>Team B:</b> ${B}</div>
+        <div class="divider"></div>
+        <div style="font-weight:900;">
+          Hole Score: ${s.A_wins} - ${s.B_wins} <span class="muted">(${s.pushes} push)</span> ${tag}
+        </div>
+        <div class="tiny">${winnerText}</div>
+      </div>
+    `;
+  }
+
+  let html = `
+    <div class="card">
+      <div class="topbar">
+        <div class="title">Final Scorecard</div>
+        <div class="pill">Clean Summary</div>
+      </div>
+      <div class="divider"></div>
+      <div class="row" style="gap:10px;">
+        <button class="ghost" onclick="backToRound()">Back to Round</button>
+        <button class="ghost" onclick="resetRound()">Reset Round</button>
+      </div>
+      <div class="tiny">
+        Skins + Matches are calculated by <b>spun net</b> (off low handicap) per hole.
+        <br>Total Net below uses <b>actual handicap</b> (Total Gross − Handicap).
+      </div>
+    </div>
+
+    <div class="card">
+      <table class="summaryTable">
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>HCP</th>
+            <th>OUT Gross</th>
+            <th>IN Gross</th>
+            <th>Total Gross</th>
+            <th>Total Net</th>
+            <th>Skins</th>
+            <th>Junk $</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
+
+  for(let i=0;i<4;i++){
+    const t = totalsForPlayer(i);
+    const junkMoney = junkDotsByPlayer[i] * 1;
+    html += `
+      <tr>
+        <td><b>${state.players[i].name}</b></td>
+        <td>${state.players[i].hcp}</td>
+        <td>${t.outG}</td>
+        <td>${t.inG}</td>
+        <td><b>${t.totG}</b></td>
+        <td><b>${t.netTotal}</b></td>
+        <td>${skinsByPlayer[i]}</td>
+        <td>$${junkMoney}</td>
+      </tr>
+    `;
+  }
+
+  html += `
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  // 6-hole matches summary
+  if(ensureTeamsValid()){
+    html += `
+      <div class="card">
+        <div class="topbar">
+          <div class="title">6-Hole Matches</div>
+          <div class="pill green">$${state.matchValue||0} / segment</div>
+        </div>
+        <div class="tiny">Per hole: compare <b>low net</b>; if tied compare <b>second net</b>; if still tied = <b>push</b>.</div>
+      </div>
+    `;
+    html += matchSummaryBlock("seg1", "Match 1 (Holes 1–6)");
+    html += matchSummaryBlock("seg2", "Match 2 (Holes 7–12)");
+    html += matchSummaryBlock("seg3", "Match 3 (Holes 13–18)");
+  } else {
+    html += `
+      <div class="card warn">
+        <div class="topbar">
+          <div class="title">6-Hole Matches</div>
+          <div class="pill">Not set</div>
+        </div>
+        <div class="tiny">Teams weren’t set for all 3 segments. Go back and pick teams to enable match scoring.</div>
+      </div>
+    `;
+  }
+
+  // skins list (all holes)
+  html += `
+    <div class="card">
+      <div class="topbar">
+        <div class="title">Skins Results (All Holes)</div>
+        <div class="pill">Net + Winner/Tie</div>
+      </div>
+      <div class="tiny">Each line shows the <b>low net</b> on that hole. If unique: winner listed. If multiple: tie listed.</div>
+      <div class="divider"></div>
+      <ol class="list">
+  `;
+
+  for(let h=0; h<18; h++){
+    const minNet = skinMinNetByHole[h];
+    const tied = skinTiedPlayersByHole[h] || [];
+    const who = tied.map(i => state.players[i].name).join(", ");
+    if(tied.length === 1){
+      html += `<li><b>Hole ${h+1}</b>: Net <b>${minNet}</b> — <span class="tag win">WON</span> ${who}</li>`;
+    }else{
+      html += `<li><b>Hole ${h+1}</b>: Net <b>${minNet}</b> — <span class="tag">TIED</span> ${who}</li>`;
+    }
+  }
+
+  html += `
+      </ol>
+    </div>
+  `;
+
+  document.getElementById("app").innerHTML = html;
+  document.getElementById("navBar").style.display = "none";
+  document.getElementById("footer").style.display = "none";
+
+  // Keep saved game so you can go back to the round
+  saveState();
+}
+
+/*** boot ***/
+(function init(){
+  const hasSaved = loadState();
+  if(hasSaved && state.players && state.players.length === 4){
+    // if we have players but teams not set yet, send to team pick
+    if(!state.teams) state.teams = {seg1:[0,1],seg2:[0,1],seg3:[0,1]};
+    // if teams are missing/invalid, go to team picker so matches can work
+    if(!ensureTeamsValid()){
+      renderTeamPick();
+    } else {
+      renderHole();
+    }
+  }else{
+    startSetup();
+  }
+})();
+</script>
+
+</body>
+</html>
